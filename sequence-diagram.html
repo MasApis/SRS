@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Professional Sequence Diagrams - Industry Standard</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+        }
+        h1 { color: #2c3e50; margin-bottom: 30px; }
+        .diagram-wrapper {
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 40px;
+            width: 100%;
+            max-width: 1200px;
+            border: 1px solid #e0e0e0;
+        }
+        .diagram-title {
+            font-weight: bold;
+            color: #455a64;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #2196f3;
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+        .mermaid { text-align: center; }
+    </style>
+</head>
+<body>
+
+    <h1>Professional Sequence Diagrams (Refined)</h1>
+
+    <div class="diagram-wrapper">
+        <div class="diagram-title">1. Transaksi Kasir (Offline)</div>
+        <div class="mermaid">
+        sequenceDiagram
+            autonumber
+            actor K as Kasir
+            
+            box rgb(236, 246, 255) "FrontEnd Layer"
+                participant UI as :KasirUI
+            end
+            
+            box rgb(255, 250, 227) "BackEnd Layer"
+                participant Ctrl as :TrxController
+                participant WModel as :WahanaModel
+                participant TModel as :TrxModel
+            end
+            
+            box rgb(245, 245, 245) "Device Layer"
+                participant Printer as :PrinterService
+            end
+
+            K->>UI: inputData(Nama, Wahana, Jml)
+            activate UI
+            UI->>Ctrl: validasiPesanan(Wahana, Jml)
+            activate Ctrl
+            
+            Ctrl->>WModel: getSisaKuota(Wahana)
+            activate WModel
+            WModel-->>Ctrl: Available
+            deactivate WModel
+            
+            break Kuota Habis
+                Ctrl-->>UI: Error "Kuota Penuh"
+                UI-->>K: Infokan ke Tamu
+            end
+            
+            Ctrl-->>UI: Total Harga
+            deactivate Ctrl
+            
+            Note right of K: Kasir menerima uang tunai dari tamu
+            
+            K->>UI: bayarCash()
+            UI->>Ctrl: prosesBayar()
+            activate Ctrl
+            
+            Note right of Ctrl: Proses Instant (Tanpa Pending)
+            Note right of Ctrl: Langsung status PAID
+            
+            Ctrl->>TModel: insert(Status='PAID')
+            activate TModel
+            TModel-->>Ctrl: TrxID
+            deactivate TModel
+            
+            Ctrl->>WModel: deductQuota()
+            
+            %% SPASI VISUAL
+            Note over Ctrl, Printer: .
+            
+            Ctrl->>Printer: printStruk(TrxID, QR)
+            activate Printer
+            Printer-->>K: Struk Fisik Keluar
+            deactivate Printer
+            
+            Ctrl-->>UI: Sukses
+            deactivate Ctrl
+            deactivate UI
+        </div>
+    </div>
+
+    <div class="diagram-wrapper">
+        <div class="diagram-title">2. Registrasi User (Async Flow)</div>
+        <div class="mermaid">
+        sequenceDiagram
+            autonumber
+            actor V as Visitor
+            
+            box rgb(236, 246, 255) "FrontEnd"
+                participant UI as :RegisterUI
+            end
+            
+            box rgb(255, 250, 227) "BackEnd"
+                participant Ctrl as :AuthController
+                participant User as :UserModel
+            end
+            
+            box rgb(243, 229, 245) "External"
+                participant Email as :EmailService
+            end
+
+            V->>UI: input(Email, Pass)
+            activate UI
+            UI->>Ctrl: register(Data)
+            activate Ctrl
+            
+            Ctrl->>Ctrl: hashPassword()
+            Ctrl->>Ctrl: generateToken()
+            
+            Ctrl->>User: create(Status='UNVERIFIED')
+            activate User
+            User-->>Ctrl: UserID
+            deactivate User
+            
+            Ctrl->>Email: sendToken(Email)
+            activate Email
+            Email-->>V: Email Masuk (Async)
+            deactivate Email
+            
+            Ctrl-->>UI: Show "Cek Email Anda"
+            deactivate Ctrl
+            deactivate UI
+            
+            %% JEDA WAKTU BESAR
+            Note over V, Email: ==================== Jeda Waktu (User Buka Email) ====================
+            
+            V->>Ctrl: verify(Token)
+            activate Ctrl
+            Ctrl->>User: validateToken(Token)
+            activate User
+            
+            break Token Invalid
+                User-->>Ctrl: False
+                Ctrl-->>V: Error Page
+            end
+            
+            User-->>Ctrl: True
+            deactivate User
+            
+            Ctrl->>User: updateStatus('ACTIVE')
+            activate User
+            User-->>Ctrl: OK
+            deactivate User
+            
+            Ctrl-->>V: Redirect Login
+            deactivate Ctrl
+        </div>
+    </div>
+
+    <div class="diagram-wrapper">
+        <div class="diagram-title">3. Gate Access (Validasi Masuk)</div>
+        <div class="mermaid">
+        sequenceDiagram
+            autonumber
+            actor Op as Operator
+            
+            box rgb(236, 246, 255) "App"
+                participant App as :ScannerApp
+            end
+            
+            box rgb(255, 250, 227) "System"
+                participant Ctrl as :GateController
+                participant TModel as :TiketModel
+                participant Timer as :TimerService
+            end
+
+            Op->>App: scanQR(Code)
+            activate App
+            App->>Ctrl: validate(Code)
+            activate Ctrl
+            
+            Ctrl->>TModel: find(Code)
+            activate TModel
+            TModel-->>Ctrl: DataTiket
+            deactivate TModel
+            
+            alt Status == USED
+                Note right of Ctrl: Tiket sudah dipakai sebelumnya
+                Ctrl-->>App: Invalid (Used)
+                App-->>Op: Merah (Tolak Akses)
+            
+            else Status == ACTIVE
+                Ctrl->>TModel: update('USED')
+                activate TModel
+                TModel-->>Ctrl: Updated
+                deactivate TModel
+                
+                %% SUB KONDISI JELAS
+                opt Tipe == DURATION
+                    Ctrl->>Timer: start(ID)
+                    activate Timer
+                    Timer-->>Ctrl: TimerStarted
+                    deactivate Timer
+                end
+                
+                Ctrl-->>App: Valid (GuestInfo)
+                deactivate Ctrl
+                App-->>Op: Hijau (Silakan Masuk)
+            end
+            deactivate App
+        </div>
+    </div>
+
+    <div class="diagram-wrapper">
+        <div class="diagram-title">4. Config Wahana (Admin)</div>
+        <div class="mermaid">
+        sequenceDiagram
+            autonumber
+            actor Adm as Admin
+            participant UI as :DashboardUI
+            
+            box rgb(255, 250, 227) "BackEnd System"
+                participant Ctrl as :WahanaController
+                participant DB as :Database
+            end
+
+            Adm->>UI: submitWahana(Data, TipeLogika)
+            activate UI
+            UI->>Ctrl: save(Data)
+            activate Ctrl
+            
+            Ctrl->>DB: insert(DataUmum)
+            activate DB
+            DB-->>Ctrl: WahanaID
+            deactivate DB
+            
+            %% PEMISAHAN LOGIKA CONFIG
+            alt Tipe == SEAT
+                Note right of Ctrl: Menyimpan Layout Baris/Kolom
+                Ctrl->>DB: insertSeatConfig(ID, Layout)
+                activate DB
+                DB-->>Ctrl: OK
+                deactivate DB
+            
+            else Tipe == QUOTA
+                Note right of Ctrl: Menyimpan Batas Kapasitas
+                Ctrl->>DB: insertQuotaConfig(ID, MaxQty)
+                activate DB
+                DB-->>Ctrl: OK
+                deactivate DB
+            end
+            
+            Ctrl-->>UI: Success
+            deactivate Ctrl
+            UI-->>Adm: Toast "Berhasil Disimpan"
+            deactivate UI
+        </div>
+    </div>
+
+    <div class="diagram-wrapper">
+        <div class="diagram-title">5. Auto Cancel Job</div>
+        <div class="mermaid">
+        sequenceDiagram
+            autonumber
+            participant Cron as :SystemScheduler
+            
+            box rgb(255, 250, 227) "BackEnd"
+                participant Svc as :CleanupService
+                participant DB as :Database
+            end
+
+            Note over Cron, DB: Running in Background (Cron Job)
+
+            loop Every 1 Min
+                Cron->>Svc: runJob()
+                activate Svc
+                Svc->>DB: findExpired(Status='PENDING')
+                activate DB
+                DB-->>Svc: ListTrx
+                deactivate DB
+                
+                loop ForEach Trx
+                    Svc->>DB: update('CANCELLED')
+                    activate DB
+                    DB-->>Svc: OK
+                    deactivate DB
+                    
+                    %% SPASI ANTAR LOGIKA LOOP
+                    Note over Svc, DB: .
+                    
+                    Svc->>DB: restoreQuota()
+                    activate DB
+                    DB-->>Svc: OK
+                    deactivate DB
+                end
+                
+                Svc-->>Cron: Job Done
+                deactivate Svc
+            end
+        </div>
+    </div>
+
+    <div class="diagram-wrapper">
+        <div class="diagram-title">6. Pemesanan Tiket Online (Visitor)</div>
+        <div class="mermaid">
+        sequenceDiagram
+            autonumber
+            actor V as Visitor
+            
+            box rgb(236, 246, 255) "FrontEnd"
+                participant UI as :KatalogUI
+            end
+            
+            box rgb(255, 250, 227) "BackEnd System"
+                participant Ctrl as :BookingController
+                participant WModel as :WahanaModel
+                participant TModel as :TrxModel
+            end
+            
+            box rgb(243, 229, 245) "External"
+                participant PG as :PaymentGateway
+            end
+
+            Note over V, PG: Phase 1: Validasi Ketersediaan (FR-TRX-003)
+
+            V->>UI: pilihWahana(ID, Tgl, Jml)
+            activate UI
+            UI->>Ctrl: cekKetersediaan(ID, Tgl, Jml)
+            activate Ctrl
+            
+            Ctrl->>WModel: getSisaKuota(ID, Tgl)
+            activate WModel
+            WModel-->>Ctrl: SisaKuota
+            deactivate WModel
+
+            %% BREAK UNTUK ERROR PATH
+            break Kuota Tidak Cukup
+                Ctrl-->>UI: Error "Kuota Penuh"
+                UI-->>V: Alert "Mohon pilih sesi lain"
+            end
+            
+            Ctrl-->>UI: return DetailHarga
+            deactivate Ctrl
+            
+            %% JEDA VISUAL
+            Note over UI, Ctrl: .
+
+            Note over V, PG: Phase 2: Pembayaran & Pre-commit (FR-TRX-002)
+            
+            V->>UI: klikBayar()
+            activate Ctrl
+            UI->>Ctrl: createTransaction()
+            
+            Note right of Ctrl: Kunci Stok Sementara (Lock)
+            Ctrl->>WModel: lockQuota(ID, Jml)
+            activate WModel
+            WModel-->>Ctrl: Locked
+            deactivate WModel
+            
+            Ctrl->>TModel: insert(Status='PENDING')
+            activate TModel
+            TModel-->>Ctrl: TrxID
+            deactivate TModel
+            
+            Ctrl->>PG: requestToken(TrxID, Total)
+            activate PG
+            PG-->>Ctrl: SnapToken
+            deactivate PG
+            
+            Ctrl-->>UI: Redirect Payment Page
+            deactivate Ctrl
+            deactivate UI
+            
+            Note over V, PG: User melakukan pembayaran di Payment Gateway...
+            
+            PG->>Ctrl: webhook(Success)
+            activate Ctrl
+            Ctrl->>TModel: updateStatus('PAID')
+            activate TModel
+            TModel-->>Ctrl: OK
+            deactivate TModel
+            deactivate Ctrl
+        </div>
+    </div>
+
+    <script>
+        // Konfigurasi Mermaid untuk Tampilan Rapi & Profesional
+        mermaid.initialize({ 
+            startOnLoad: true, 
+            theme: 'neutral', // Tema paling bersih untuk laporan
+            securityLevel: 'loose',
+            themeVariables: {
+                fontSize: '14px',
+                fontFamily: 'Segoe UI',
+                lineWidth: '1.5px',
+                actorBorder: '#2c3e50',
+                labelBoxBorderColor: '#2c3e50',
+                noteBkgColor: 'rgba(255, 255, 255, 0.5)', // Note transparan
+                noteBorderColor: 'transparent' // Border note hilang agar seperti spasi
+            },
+            sequence: {
+                diagramMarginX: 50,
+                diagramMarginY: 10,
+                actorMargin: 50,
+                width: 150,
+                boxMargin: 10,
+                boxTextMargin: 5,
+                noteMargin: 10,
+                messageMargin: 35 // Jarak antar pesan diperlebar
+            }
+        });
+    </script>
+</body>
+</html>

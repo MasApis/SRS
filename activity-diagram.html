@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Activity Diagrams V2 - Sistem Tiket Wahana</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f4f6f8;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 { color: #2c3e50; margin-bottom: 5px; }
+        .subtitle { color: #555; margin-bottom: 20px; font-size: 14px; text-align: center; max-width: 800px; }
+        
+        .badge-new { background: #e74c3c; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; vertical-align: super; }
+
+        /* TAB NAVIGATION */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            background: #fff;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: 600;
+            color: #555;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn:hover { background: #f0f0f0; }
+
+        .tab-btn.active {
+            background: #2196f3;
+            color: white;
+            border-color: #1976d2;
+            box-shadow: 0 4px 10px rgba(33, 150, 243, 0.4);
+        }
+
+        .tab-content {
+            display: none;
+            width: 100%;
+            max-width: 1200px;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* DIAGRAM BOX */
+        .diagram-box {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+            padding: 20px;
+            overflow-x: auto;
+            border: 1px solid #dfe6e9;
+        }
+
+        /* SVG STYLES */
+        svg { font-family: 'Arial', sans-serif; min-width: 1000px; }
+        text { font-size: 12px; fill: #333; text-anchor: middle; dominant-baseline: middle; }
+        
+        /* Swimlanes */
+        .swimlane-header { fill: #e3f2fd; stroke: #90caf9; stroke-width: 1; }
+        .swimlane-line { stroke: #cfd8dc; stroke-width: 2; stroke-dasharray: 6,4; }
+        .swimlane-title { font-weight: bold; font-size: 14px; fill: #1565c0; }
+
+        /* Nodes */
+        .start-node { fill: #27ae60; stroke: #2ecc71; stroke-width: 2; }
+        .end-node-outer { fill: white; stroke: #c0392b; stroke-width: 2.5; }
+        .end-node-inner { fill: #c0392b; }
+        
+        .activity-rect { 
+            fill: #ffffff; stroke: #333; stroke-width: 1.5; rx: 8; 
+            filter: drop-shadow(2px 3px 2px rgba(0,0,0,0.08));
+        }
+        .decision-poly { fill: #fff8e1; stroke: #f57c00; stroke-width: 1.5; }
+        
+        /* Specific Nodes */
+        .external-event { fill: #f3e5f5; stroke: #8e24aa; stroke-dasharray: 4,2; } /* Email Action */
+        
+        /* Labels */
+        .fr-tag { font-size: 9px; fill: #d32f2f; font-weight: bold; font-family: 'Consolas', monospace; }
+        .decision-text { font-size: 10px; fill: #555; background: white; }
+
+        /* Lines */
+        .flow-line { stroke: #455a64; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+
+    </style>
+</head>
+<body>
+
+    <h1>Master Activity Diagrams V2</h1>
+    <div class="subtitle">
+        Update: Menambahkan "Cek Kuota" pada Visitor, serta Diagram Baru untuk "Konfigurasi Wahana (Admin)" & "Registrasi (Verifikasi Email)".
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'tab1')">1. Pemesanan Online <span class="badge-new">FIXED</span></button>
+        <button class="tab-btn" onclick="openTab(event, 'tab2')">2. Gate Access</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab3')">3. Transaksi Offline</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab4')">4. Config Wahana <span class="badge-new">NEW</span></button>
+        <button class="tab-btn" onclick="openTab(event, 'tab5')">5. Registrasi & Email <span class="badge-new">NEW</span></button>
+    </div>
+
+    <svg width="0" height="0" style="position:absolute;">
+        <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                <polygon points="0 0, 10 3.5, 0 7" fill="#455a64" />
+            </marker>
+        </defs>
+    </svg>
+
+    <div id="tab1" class="tab-content active">
+        <div class="diagram-box">
+            <h3 style="text-align:center;">REVISI: Penambahan Cek Kuota Sesi (FR-TRX-003)</h3>
+            <svg width="1000" height="950" viewBox="0 0 1000 950">
+                <rect x="50" y="50" width="450" height="30" class="swimlane-header" />
+                <text x="275" y="70" class="swimlane-title">Visitor</text>
+                <rect x="500" y="50" width="450" height="30" class="swimlane-header" />
+                <text x="725" y="70" class="swimlane-title">Sistem</text>
+                <line x1="500" y1="80" x2="500" y2="900" class="swimlane-line" />
+                <rect x="50" y="80" width="900" height="820" fill="none" stroke="#ccc" />
+
+                <circle cx="275" cy="120" r="12" class="start-node" />
+                <text x="275" y="100" style="font-size:10px;">Login</text>
+
+                <rect x="200" y="160" width="150" height="40" class="activity-rect" />
+                <text x="275" y="180">Lihat Katalog</text>
+                <text x="275" y="195" class="fr-tag">[FR-CORE-008]</text>
+
+                <rect x="200" y="240" width="150" height="40" class="activity-rect" />
+                <text x="275" y="260">Pilih Atribut Tiket</text>
+                <text x="275" y="275" class="fr-tag">[FR-TRX-005]</text>
+
+                <polygon points="725,240 775,260 725,280 675,260" class="decision-poly" />
+                <text x="725" y="260" style="font-size:10px;">Tipe?</text>
+
+                <rect x="575" y="320" width="130" height="40" class="activity-rect" />
+                <text x="640" y="340">Cek Kursi</text>
+                <text x="640" y="355" class="fr-tag">[FR-TRX-002]</text>
+
+                <rect x="745" y="320" width="130" height="40" class="activity-rect" />
+                <text x="810" y="340">Cek Sisa Kuota</text>
+                <text x="810" y="355" class="fr-tag">[FR-TRX-003]</text>
+
+                <polygon points="725,400 775,420 725,440 675,420" class="decision-poly" />
+                <text x="725" y="420" style="font-size:10px;">Tersedia?</text>
+
+                <rect x="650" y="500" width="150" height="40" class="activity-rect" />
+                <text x="725" y="520">Kalkulasi Harga</text>
+                <text x="725" y="535" class="fr-tag">[FR-TRX-001]</text>
+
+                <rect x="200" y="500" width="150" height="40" class="activity-rect" />
+                <text x="275" y="520">Lakukan Pembayaran</text>
+
+                <rect x="650" y="600" width="150" height="40" class="activity-rect" />
+                <text x="725" y="620">Timer Pembayaran</text>
+                <text x="725" y="635" class="fr-tag">[FR-TRX-008]</text>
+
+                <polygon points="725,680 775,700 725,720 675,700" class="decision-poly" />
+                <text x="725" y="700" style="font-size:10px;">Sukses?</text>
+
+                <rect x="830" y="680" width="100" height="40" class="activity-rect" style="stroke:red; fill:#ffebee;" />
+                <text x="880" y="700" style="fill:red;">Batal Otomatis</text>
+
+                <rect x="650" y="780" width="150" height="40" class="activity-rect" />
+                <text x="725" y="800">Generate E-Ticket</text>
+
+                <circle cx="725" cy="880" r="15" class="end-node-outer" />
+                <circle cx="725" cy="880" r="8" class="end-node-inner" />
+
+                <path d="M 275 132 L 275 160" class="flow-line" />
+                <path d="M 275 200 L 275 240" class="flow-line" />
+                <path d="M 350 260 L 675 260" class="flow-line" />
+                
+                <path d="M 675 260 L 640 260 L 640 320" class="flow-line" /> <text x="610" y="290" class="decision-text">[Seat]</text>
+
+                <path d="M 775 260 L 810 260 L 810 320" class="flow-line" /> <text x="830" y="290" class="decision-text">[Quota]</text>
+
+                <path d="M 725 280 L 725 300 L 900 300 L 900 480 L 780 480 L 780 500" class="flow-line" /> <text x="910" y="350" class="decision-text">[OnePass]</text>
+
+                <path d="M 640 360 L 640 380 L 700 420" class="flow-line" /> 
+                <path d="M 810 360 L 810 380 L 750 420" class="flow-line" />
+
+                <path d="M 725 440 L 725 500" class="flow-line" />
+                <path d="M 675 420 L 275 420 L 275 280" class="flow-line" /> <path d="M 650 520 L 350 520" class="flow-line" />
+                <path d="M 275 540 L 275 620 L 650 620" class="flow-line" />
+                <path d="M 725 640 L 725 680" class="flow-line" />
+                <path d="M 725 720 L 725 780" class="flow-line" />
+                <path d="M 775 700 L 830 700" class="flow-line" />
+                <path d="M 725 820 L 725 865" class="flow-line" />
+            </svg>
+        </div>
+    </div>
+
+    <div id="tab2" class="tab-content">
+        <div class="diagram-box">
+             <h3 style="text-align:center;">Alur Gate Access (Operator) - Tidak Ada Perubahan</h3>
+             <p style="text-align:center;">(Lihat detail pada kode sebelumnya untuk tab ini. Disini disajikan sama.)</p>
+             <svg width="1000" height="900" viewBox="0 0 1000 900">
+                <rect x="100" y="50" width="400" height="30" class="swimlane-header" /><text x="300" y="70" class="swimlane-title">Operator</text>
+                <rect x="500" y="50" width="400" height="30" class="swimlane-header" /><text x="700" y="70" class="swimlane-title">Sistem</text>
+                <line x1="500" y1="80" x2="500" y2="850" class="swimlane-line" /><rect x="100" y="80" width="800" height="770" fill="none" stroke="#ccc" />
+                <circle cx="300" cy="120" r="12" class="start-node" />
+                <rect x="225" y="160" width="150" height="40" class="activity-rect" /><text x="300" y="180">Buka Kamera Scan</text>
+                <rect x="225" y="240" width="150" height="40" class="activity-rect" /><text x="300" y="260">Scan QR Tiket</text>
+                <rect x="625" y="240" width="150" height="40" class="activity-rect" /><text x="700" y="260">Dekripsi & Status</text>
+                <polygon points="700,320 750,340 700,360 650,340" class="decision-poly" /><text x="700" y="340" style="font-size:10px;">Valid?</text>
+                <rect x="780" y="320" width="100" height="40" class="activity-rect" style="stroke:red;" /><text x="830" y="340" style="fill:red">Tolak</text>
+                <polygon points="700,420 750,440 700,460 650,440" class="decision-poly" /><text x="700" y="440" style="font-size:10px;">Tipe?</text>
+                <rect x="550" y="500" width="130" height="40" class="activity-rect" /><text x="615" y="520">Start Timer</text>
+                <rect x="720" y="500" width="130" height="40" class="activity-rect" /><text x="785" y="520">Set 'Used'</text>
+                <rect x="625" y="600" width="150" height="40" class="activity-rect" style="stroke:green;" /><text x="700" y="620" style="fill:green">Akses Diterima</text>
+                <rect x="225" y="600" width="150" height="40" class="activity-rect" /><text x="300" y="620">Konfirmasi Masuk</text>
+                <circle cx="300" cy="700" r="15" class="end-node-outer" /><circle cx="300" cy="700" r="8" class="end-node-inner" />
+                
+                <path d="M 300 132 L 300 160" class="flow-line" /><path d="M 300 200 L 300 240" class="flow-line" />
+                <path d="M 375 260 L 625 260" class="flow-line" /><path d="M 700 280 L 700 320" class="flow-line" />
+                <path d="M 750 340 L 780 340" class="flow-line" /><path d="M 700 360 L 700 420" class="flow-line" />
+                <path d="M 650 440 L 615 440 L 615 500" class="flow-line" /><path d="M 750 440 L 785 440 L 785 500" class="flow-line" />
+                <path d="M 615 540 L 615 570 L 700 570 L 700 600" class="flow-line" /><path d="M 785 540 L 785 570 L 700 570" class="flow-line" />
+                <path d="M 625 620 L 375 620" class="flow-line" /><path d="M 300 640 L 300 685" class="flow-line" />
+             </svg>
+        </div>
+    </div>
+    <div id="tab3" class="tab-content">
+        <div class="diagram-box">
+             <h3 style="text-align:center;">Alur Transaksi Offline (Kasir) - Tidak Ada Perubahan</h3>
+             <svg width="1000" height="850" viewBox="0 0 1000 850">
+                <rect x="100" y="50" width="400" height="30" class="swimlane-header" /><text x="300" y="70" class="swimlane-title">Kasir</text>
+                <rect x="500" y="50" width="400" height="30" class="swimlane-header" /><text x="700" y="70" class="swimlane-title">Sistem</text>
+                <line x1="500" y1="80" x2="500" y2="800" class="swimlane-line" /><rect x="100" y="80" width="800" height="720" fill="none" stroke="#ccc" />
+                <circle cx="300" cy="120" r="12" class="start-node" />
+                <rect x="225" y="160" width="150" height="40" class="activity-rect" /><text x="300" y="180">Input Nama</text>
+                <rect x="225" y="240" width="150" height="40" class="activity-rect" /><text x="300" y="260">Pilih Wahana</text>
+                <rect x="625" y="240" width="150" height="40" class="activity-rect" /><text x="700" y="260">Cek Kuota Sesi</text>
+                <polygon points="700,320 750,340 700,360 650,340" class="decision-poly" /><text x="700" y="340" style="font-size:10px;">Penuh?</text>
+                <rect x="625" y="420" width="150" height="40" class="activity-rect" /><text x="700" y="440">Hitung Harga</text>
+                <rect x="225" y="420" width="150" height="40" class="activity-rect" /><text x="300" y="440">Terima Cash</text>
+                <rect x="225" y="500" width="150" height="40" class="activity-rect" /><text x="300" y="520">Konfirmasi</text>
+                <rect x="625" y="500" width="150" height="40" class="activity-rect" /><text x="700" y="520">Simpan Trx</text>
+                <rect x="625" y="580" width="150" height="40" class="activity-rect" /><text x="700" y="600">Print Struk</text>
+                <rect x="225" y="580" width="150" height="40" class="activity-rect" /><text x="300" y="600">Serahkan Tiket</text>
+                <circle cx="300" cy="680" r="15" class="end-node-outer" /><circle cx="300" cy="680" r="8" class="end-node-inner" />
+                
+                <path d="M 300 132 L 300 160" class="flow-line" /><path d="M 300 200 L 300 240" class="flow-line" />
+                <path d="M 375 260 L 625 260" class="flow-line" /><path d="M 700 280 L 700 320" class="flow-line" />
+                <path d="M 650 340 L 450 340 L 450 260 L 375 260" class="flow-line" /><path d="M 700 360 L 700 420" class="flow-line" />
+                <path d="M 625 440 L 375 440" class="flow-line" /><path d="M 300 460 L 300 500" class="flow-line" />
+                <path d="M 375 520 L 625 520" class="flow-line" /><path d="M 700 540 L 700 580" class="flow-line" />
+                <path d="M 625 600 L 375 600" class="flow-line" /><path d="M 300 620 L 300 665" class="flow-line" />
+             </svg>
+        </div>
+    </div>
+
+    <div id="tab4" class="tab-content">
+        <div class="diagram-box">
+            <h3 style="text-align:center;">Konfigurasi Wahana & Logika Validasi (The Brain)</h3>
+            <svg width="1000" height="900" viewBox="0 0 1000 900">
+                <rect x="50" y="50" width="450" height="30" class="swimlane-header" />
+                <text x="275" y="70" class="swimlane-title">Admin</text>
+                <rect x="500" y="50" width="450" height="30" class="swimlane-header" />
+                <text x="725" y="70" class="swimlane-title">Sistem</text>
+                <line x1="500" y1="80" x2="500" y2="850" class="swimlane-line" />
+                <rect x="50" y="80" width="900" height="770" fill="none" stroke="#ccc" />
+
+                <circle cx="275" cy="120" r="12" class="start-node" />
+                <text x="275" y="100" style="font-size:10px;">Login Admin</text>
+
+                <rect x="200" y="160" width="150" height="40" class="activity-rect" />
+                <text x="275" y="180">Pilih 'Kelola Wahana'</text>
+
+                <rect x="200" y="240" width="150" height="40" class="activity-rect" />
+                <text x="275" y="260">Input Data Umum</text>
+                <text x="275" y="275" class="fr-tag">(Nama, Deskripsi, Img)</text>
+
+                <polygon points="275,320 325,340 275,360 225,340" class="decision-poly" />
+                <text x="275" y="340" style="font-size:10px;">Tipe Logika?</text>
+
+                <rect x="70" y="420" width="100" height="50" class="activity-rect" />
+                <text x="120" y="440">Input Layout</text>
+                <text x="120" y="455" class="fr-tag">[FR-CORE-002]</text>
+
+                <rect x="180" y="420" width="100" height="50" class="activity-rect" />
+                <text x="230" y="440">Set Kapasitas</text>
+                <text x="230" y="455" class="fr-tag">[FR-CORE-003]</text>
+
+                <rect x="290" y="420" width="100" height="50" class="activity-rect" />
+                <text x="340" y="440">Set Menit</text>
+                <text x="340" y="455" class="fr-tag">[FR-CORE-004]</text>
+
+                <rect x="400" y="420" width="100" height="50" class="activity-rect" />
+                <text x="450" y="440">Set Tgl Berlaku</text>
+                <text x="450" y="455" class="fr-tag">[FR-CORE-005]</text>
+
+                <rect x="200" y="550" width="150" height="40" class="activity-rect" />
+                <text x="275" y="570">Set Harga Dinamis</text>
+                <text x="275" y="585" class="fr-tag">(Weekday/End) [FR-CORE-007]</text>
+
+                <rect x="200" y="630" width="150" height="40" class="activity-rect" />
+                <text x="275" y="650">Simpan Perubahan</text>
+
+                <rect x="650" y="630" width="150" height="40" class="activity-rect" />
+                <text x="725" y="650">Validasi & Commit DB</text>
+
+                <rect x="650" y="710" width="150" height="40" class="activity-rect" />
+                <text x="725" y="730">Tampilkan Sukses</text>
+
+                <circle cx="725" cy="800" r="15" class="end-node-outer" />
+                <circle cx="725" cy="800" r="8" class="end-node-inner" />
+
+                <path d="M 275 132 L 275 160" class="flow-line" />
+                <path d="M 275 200 L 275 240" class="flow-line" />
+                <path d="M 275 280 L 275 320" class="flow-line" />
+
+                <path d="M 225 340 L 120 340 L 120 420" class="flow-line" /> <path d="M 250 350 L 230 420" class="flow-line" /> <path d="M 300 350 L 340 420" class="flow-line" /> <path d="M 325 340 L 450 340 L 450 420" class="flow-line" /> <path d="M 120 470 L 120 520 L 275 520 L 275 550" class="flow-line" />
+                <path d="M 230 470 L 230 520" class="flow-line" />
+                <path d="M 340 470 L 340 520" class="flow-line" />
+                <path d="M 450 470 L 450 520 L 275 520" class="flow-line" />
+
+                <path d="M 275 590 L 275 630" class="flow-line" />
+                <path d="M 350 650 L 650 650" class="flow-line" />
+                <path d="M 725 670 L 725 710" class="flow-line" />
+                <path d="M 725 750 L 725 785" class="flow-line" />
+
+            </svg>
+        </div>
+    </div>
+
+    <div id="tab5" class="tab-content">
+        <div class="diagram-box">
+            <h3 style="text-align:center;">Registrasi & Verifikasi Email (Async Flow)</h3>
+            <svg width="1000" height="900" viewBox="0 0 1000 900">
+                <rect x="50" y="50" width="300" height="30" class="swimlane-header" />
+                <text x="200" y="70" class="swimlane-title">Visitor</text>
+                <rect x="350" y="50" width="300" height="30" class="swimlane-header" />
+                <text x="500" y="70" class="swimlane-title">Sistem</text>
+                <rect x="650" y="50" width="300" height="30" class="swimlane-header" style="fill:#f3e5f5; stroke:#ab47bc;" />
+                <text x="800" y="70" class="swimlane-title" style="fill:#7b1fa2;">Email Service (External)</text>
+
+                <line x1="350" y1="80" x2="350" y2="850" class="swimlane-line" />
+                <line x1="650" y1="80" x2="650" y2="850" class="swimlane-line" />
+                <rect x="50" y="80" width="900" height="770" fill="none" stroke="#ccc" />
+
+                <circle cx="200" cy="120" r="12" class="start-node" />
+                <rect x="125" y="160" width="150" height="40" class="activity-rect" />
+                <text x="200" y="180">Input Data Diri</text>
+                <text x="200" y="195" class="fr-tag">[FR-AUTH-004]</text>
+
+                <rect x="425" y="160" width="150" height="40" class="activity-rect" />
+                <text x="500" y="180">Validasi Format</text>
+
+                <polygon points="500,240 550,260 500,280 450,260" class="decision-poly" />
+                <text x="500" y="260" style="font-size:10px;">OK?</text>
+
+                <rect x="425" y="320" width="150" height="40" class="activity-rect" />
+                <text x="500" y="340">Generate Token</text>
+                <text x="500" y="355" class="fr-tag">Set Status 'Pending'</text>
+
+                <rect x="425" y="400" width="150" height="40" class="activity-rect" />
+                <text x="500" y="420">Kirim Link Verifikasi</text>
+
+                <rect x="725" y="400" width="150" height="60" class="activity-rect external-event" />
+                <text x="800" y="420">Terima Email</text>
+                <text x="800" y="440" style="font-style:italic;">(User Klik Link)</text>
+
+                <rect x="425" y="520" width="150" height="40" class="activity-rect" />
+                <text x="500" y="540">Verifikasi Token</text>
+                <text x="500" y="555" class="fr-tag">[FR-AUTH-003]</text>
+
+                <polygon points="500,600 550,620 500,640 450,620" class="decision-poly" />
+                <text x="500" y="620" style="font-size:10px;">Valid?</text>
+
+                <rect x="425" y="700" width="150" height="40" class="activity-rect" />
+                <text x="500" y="720">Update Status 'Active'</text>
+
+                <rect x="125" y="700" width="150" height="40" class="activity-rect" />
+                <text x="200" y="720">Redirect ke Login</text>
+
+                <circle cx="200" cy="800" r="15" class="end-node-outer" />
+                <circle cx="200" cy="800" r="8" class="end-node-inner" />
+
+                <path d="M 200 132 L 200 160" class="flow-line" />
+                <path d="M 275 180 L 425 180" class="flow-line" />
+                <path d="M 500 200 L 500 240" class="flow-line" />
+                
+                <path d="M 450 260 L 200 260 L 200 200" class="flow-line" /> <text x="350" y="250" class="decision-text">[Invalid]</text>
+
+                <path d="M 500 280 L 500 320" class="flow-line" />
+                <path d="M 500 360 L 500 400" class="flow-line" />
+                
+                <path d="M 575 420 L 725 420" class="flow-line" style="stroke-dasharray:4,4;" /> <path d="M 800 460 L 800 540 L 575 540" class="flow-line" style="stroke-dasharray:4,4;" /> <path d="M 500 560 L 500 600" class="flow-line" />
+                
+                <path d="M 450 620 L 380 620 L 380 500 L 460 500 L 460 520" class="flow-line" /> <text x="400" y="610" class="decision-text">[Gagal]</text>
+
+                <path d="M 500 640 L 500 700" class="flow-line" />
+                <path d="M 425 720 L 275 720" class="flow-line" />
+                <path d="M 200 740 L 200 785" class="flow-line" />
+
+            </svg>
+        </div>
+    </div>
+
+    <script>
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+                tabcontent[i].classList.remove("active");
+            }
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabName).style.display = "block";
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.className += " active";
+        }
+    </script>
+
+</body>
+</html>

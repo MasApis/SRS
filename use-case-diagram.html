@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Use Case Diagram - Final Standard UML</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h2 { color: #2c3e50; margin-bottom: 5px; }
+        .note { 
+            font-size: 13px; color: #555; margin-bottom: 20px; 
+            max-width: 900px; text-align: center; 
+            background: white; padding: 10px; border-radius: 8px; border: 1px solid #ddd;
+        }
+        
+        .badge { 
+            background: #27ae60; color: white; padding: 2px 6px; 
+            border-radius: 4px; font-size: 11px; font-weight: bold; 
+        }
+
+        .diagram-container {
+            background: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            padding: 30px;
+            overflow: auto;
+            border: 1px solid #ccc;
+        }
+
+        /* SVG Settings */
+        svg { font-family: 'Arial', sans-serif; }
+        text { text-anchor: middle; dominant-baseline: middle; fill: #222; font-size: 12px; }
+        
+        .boundary-title { font-weight: bold; font-size: 16px; }
+        .actor-label { font-weight: bold; font-size: 13px; }
+
+        /* Shapes */
+        .boundary { fill: none; stroke: #333; stroke-width: 3; rx: 15; }
+        
+        .uc-oval {
+            fill: #e3f2fd; stroke: #1565c0; stroke-width: 1.5;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .uc-oval:hover { fill: #bbdefb; stroke-width: 2.5; stroke: #0d47a1; }
+
+        .actor-line { stroke: #000; stroke-width: 2; fill: none; }
+        .actor-head { stroke: #000; stroke-width: 2; fill: white; }
+
+        /* Lines */
+        .link { stroke: #444; stroke-width: 1.5; fill: none; }
+        
+        /* Dashed Lines (Only for Include/Extend) */
+        .dashed { 
+            stroke: #555; stroke-width: 1.2; 
+            stroke-dasharray: 6, 4; fill: none; 
+            marker-end: url(#arrowhead); 
+        }
+
+        /* Labels */
+        .label-bg { fill: white; opacity: 0.95; }
+        .stereo-text { font-size: 10px; font-style: italic; fill: #555; }
+        .sub-text { font-size: 9px; fill: #666; font-style: italic; }
+
+    </style>
+</head>
+<body>
+
+    <h2>Use Case Diagram: Final Standard (Platinum)</h2>
+    <div class="note">
+        <span class="badge">FIXED</span> Garis asosiasi <strong>Kasir ➔ Login</strong> sekarang menggunakan <strong>Solid Line</strong> (Garis Tegas) sesuai standar UML untuk hubungan Aktor-Use Case.
+    </div>
+
+    <div class="diagram-container">
+        <svg width="1300" height="1250" viewBox="0 0 1300 1250" xmlns="http://www.w3.org/2000/svg">
+            
+            <defs>
+                <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#555" />
+                </marker>
+            </defs>
+
+            <rect x="250" y="40" width="800" height="1180" class="boundary" />
+            <text x="650" y="70" class="boundary-title">Sistem Informasi Tiket Wahana</text>
+
+            <g transform="translate(100, 380)">
+                <circle cx="0" cy="0" r="18" class="actor-head"/>
+                <line x1="0" y1="18" x2="0" y2="55" class="actor-line"/>
+                <line x1="-25" y1="35" x2="25" y2="35" class="actor-line"/>
+                <line x1="0" y1="55" x2="-25" y2="90" class="actor-line"/>
+                <line x1="0" y1="55" x2="25" y2="90" class="actor-line"/>
+                <text x="0" y="115" class="actor-label">Visitor</text>
+            </g>
+
+            <g transform="translate(100, 950)">
+                <circle cx="0" cy="0" r="18" class="actor-head"/>
+                <line x1="0" y1="18" x2="0" y2="55" class="actor-line"/>
+                <line x1="-25" y1="35" x2="25" y2="35" class="actor-line"/>
+                <line x1="0" y1="55" x2="-25" y2="90" class="actor-line"/>
+                <line x1="0" y1="55" x2="25" y2="90" class="actor-line"/>
+                <text x="0" y="115" class="actor-label">Kasir</text>
+            </g>
+
+            <g transform="translate(1200, 200)">
+                <circle cx="0" cy="0" r="18" class="actor-head"/>
+                <line x1="0" y1="18" x2="0" y2="55" class="actor-line"/>
+                <line x1="-25" y1="35" x2="25" y2="35" class="actor-line"/>
+                <line x1="0" y1="55" x2="-25" y2="90" class="actor-line"/>
+                <line x1="0" y1="55" x2="25" y2="90" class="actor-line"/>
+                <text x="0" y="115" class="actor-label">Admin</text>
+            </g>
+
+            <g transform="translate(1200, 750)">
+                <circle cx="0" cy="0" r="18" class="actor-head"/>
+                <line x1="0" y1="18" x2="0" y2="55" class="actor-line"/>
+                <line x1="-25" y1="35" x2="25" y2="35" class="actor-line"/>
+                <line x1="0" y1="55" x2="-25" y2="90" class="actor-line"/>
+                <line x1="0" y1="55" x2="25" y2="90" class="actor-line"/>
+                <text x="0" y="115" class="actor-label">Operator</text>
+            </g>
+
+            <g transform="translate(1200, 1050)">
+                <circle cx="0" cy="0" r="22" fill="white" stroke="black" stroke-width="2"/>
+                <line x1="0" y1="0" x2="0" y2="-15" stroke="black" stroke-width="2"/>
+                <line x1="0" y1="0" x2="10" y2="0" stroke="black" stroke-width="2"/>
+                <text x="0" y="45" class="actor-label">Timer</text>
+                <text x="0" y="60" style="font-size:10px;">(System Event)</text>
+            </g>
+
+
+            <g id="uc_login">
+                <ellipse cx="650" cy="120" rx="80" ry="30" class="uc-oval"/>
+                <text x="650" y="120">Login Sistem</text>
+            </g>
+            <g id="uc_forgot">
+                <ellipse cx="650" cy="200" rx="75" ry="25" class="uc-oval"/>
+                <text x="650" y="200">Lupa Password</text>
+            </g>
+            <g id="uc_register">
+                <ellipse cx="400" cy="220" rx="80" ry="30" class="uc-oval"/>
+                <text x="400" y="220">Registrasi Akun</text>
+            </g>
+            <g id="uc_verify">
+                <ellipse cx="400" cy="300" rx="70" ry="25" class="uc-oval"/>
+                <text x="400" y="300">Verifikasi Email</text>
+            </g>
+
+            <g id="uc_suspend">
+                <ellipse cx="900" cy="120" rx="80" ry="25" class="uc-oval"/>
+                <text x="900" y="120">Suspend Akun</text>
+            </g>
+            <g id="uc_config">
+                <ellipse cx="900" cy="220" rx="95" ry="35" class="uc-oval"/>
+                <text x="900" y="215">Konfigurasi Wahana</text>
+                <text x="900" y="235" class="sub-text">(Seat, Quota, Time, OnePass)</text>
+            </g>
+            <g id="uc_price">
+                <ellipse cx="900" cy="310" rx="90" ry="30" class="uc-oval"/>
+                <text x="900" y="310">Set Harga Dinamis</text>
+            </g>
+            <g id="uc_dashboard">
+                <ellipse cx="900" cy="400" rx="90" ry="30" class="uc-oval"/>
+                <text x="900" y="400">Monitor Dashboard</text>
+            </g>
+
+            <g id="uc_katalog">
+                <ellipse cx="400" cy="400" rx="85" ry="30" class="uc-oval"/>
+                <text x="400" y="400">Lihat Katalog</text>
+            </g>
+            <g id="uc_pesan">
+                <ellipse cx="400" cy="500" rx="90" ry="35" class="uc-oval"/>
+                <text x="400" y="500">Pesan Tiket Online</text>
+            </g>
+            <g id="uc_bayar">
+                <ellipse cx="680" cy="500" rx="85" ry="30" class="uc-oval"/>
+                <text x="680" y="500">Lakukan Pembayaran</text>
+            </g>
+
+            <g id="uc_history">
+                <ellipse cx="400" cy="620" rx="90" ry="30" class="uc-oval"/>
+                <text x="400" y="620">Lihat Riwayat Tiket</text>
+            </g>
+            <g id="uc_eticket">
+                <ellipse cx="680" cy="620" rx="80" ry="30" class="uc-oval"/>
+                <text x="680" y="620">Unduh E-Ticket</text>
+            </g>
+
+            <g id="uc_scan">
+                <ellipse cx="900" cy="750" rx="85" ry="30" class="uc-oval"/>
+                <text x="900" y="750">Scan QR Code</text>
+            </g>
+            <g id="uc_validasi">
+                <ellipse cx="900" cy="850" rx="85" ry="30" class="uc-oval"/>
+                <text x="900" y="850">Validasi Tiket</text>
+            </g>
+
+            <g id="uc_offline">
+                <ellipse cx="400" cy="950" rx="90" ry="35" class="uc-oval"/>
+                <text x="400" y="950">Transaksi Offline</text>
+            </g>
+            <g id="uc_cetak">
+                <ellipse cx="680" cy="950" rx="80" ry="30" class="uc-oval"/>
+                <text x="680" y="950">Cetak Struk Fisik</text>
+            </g>
+
+            <g id="uc_timer_monitor">
+                <ellipse cx="900" cy="1050" rx="90" ry="30" class="uc-oval"/>
+                <text x="900" y="1050">Hitung Mundur Durasi</text>
+            </g>
+            <g id="uc_batal">
+                <ellipse cx="680" cy="1050" rx="90" ry="30" class="uc-oval"/>
+                <text x="680" y="1050">Pembatalan Otomatis</text>
+                <text x="680" y="1065" class="sub-text">(Timeout)</text>
+            </g>
+
+
+            <path d="M 125 380 Q 250 120, 570 120" class="link" /> 
+            
+            <line x1="125" y1="380" x2="320" y2="220" class="link" /> <line x1="125" y1="380" x2="575" y2="200" class="link" /> <line x1="125" y1="380" x2="315" y2="400" class="link" /> <line x1="125" y1="380" x2="310" y2="500" class="link" /> <line x1="125" y1="380" x2="310" y2="620" class="link" /> <line x1="1175" y1="200" x2="730" y2="120" class="link" /> <line x1="1175" y1="200" x2="725" y2="200" class="link" /> <line x1="1175" y1="200" x2="980" y2="120" class="link" /> <line x1="1175" y1="200" x2="995" y2="220" class="link" /> <line x1="1175" y1="200" x2="990" y2="310" class="link" /> <line x1="1175" y1="200" x2="990" y2="400" class="link" /> <path d="M 1175 750 Q 1100 750, 1050 650 T 730 140" class="link" style="opacity: 0.6" /> <line x1="1175" y1="750" x2="985" y2="750" class="link" /> <line x1="1175" y1="750" x2="990" y2="1050" class="link" /> <path d="M 100 920 Q 20 500, 570 130" class="link" /> 
+            
+            <line x1="125" y1="950" x2="310" y2="950" class="link" /> <line x1="1175" y1="1050" x2="990" y2="1050" class="link" /> <line x1="1175" y1="1050" x2="770" y2="1050" class="link" /> <line x1="400" y1="250" x2="400" y2="275" class="dashed" />
+            <rect x="375" y="255" width="50" height="15" class="label-bg" />
+            <text x="400" y="262" class="stereo-text">&lt;&lt;include&gt;&gt;</text>
+
+            <line x1="490" y1="500" x2="595" y2="500" class="dashed" />
+            <rect x="520" y="490" width="50" height="15" class="label-bg" />
+            <text x="545" y="497" class="stereo-text">&lt;&lt;include&gt;&gt;</text>
+
+            <line x1="595" y1="620" x2="490" y2="620" class="dashed" /> 
+            <rect x="520" y="610" width="50" height="15" class="label-bg" />
+            <text x="545" y="617" class="stereo-text">&lt;&lt;extend&gt;&gt;</text>
+
+            <line x1="490" y1="950" x2="600" y2="950" class="dashed" />
+            <rect x="520" y="940" width="50" height="15" class="label-bg" />
+            <text x="545" y="947" class="stereo-text">&lt;&lt;include&gt;&gt;</text>
+
+            <line x1="900" y1="280" x2="900" y2="255" class="dashed" />
+            <rect x="875" y="260" width="50" height="15" class="label-bg" />
+            <text x="900" y="267" class="stereo-text">&lt;&lt;extend&gt;&gt;</text>
+
+            <line x1="900" y1="780" x2="900" y2="820" class="dashed" />
+            <rect x="875" y="795" width="50" height="15" class="label-bg" />
+            <text x="900" y="802" class="stereo-text">&lt;&lt;include&gt;&gt;</text>
+
+        </svg>
+    </div>
+
+</body>
+</html>
