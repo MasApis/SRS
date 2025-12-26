@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERD FINAL V5 - FIXED SYNTAX</title>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ 
+            startOnLoad: true, 
+            theme: 'base',
+            flowchart: {
+                curve: 'basis', 
+                padding: 30,
+                rankSpacing: 60,
+                nodeSpacing: 45
+            }
+        });
+    </script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f6f9; padding: 20px; color: #333; }
+        .container { max-width: 100%; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow-x: auto; }
+        h1 { color: #2c3e50; border-bottom: 3px solid #e67e22; padding-bottom: 10px; text-align: center; }
+        
+        .legend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 20px; background: #ecf0f1; padding: 15px; border-radius: 8px; }
+        .legend-item { display: flex; align-items: center; font-size: 0.75em; }
+        .symbol { width: 20px; height: 15px; margin-right: 8px; display: inline-block; }
+        
+        /* WARNA KHUSUS */
+        .s-core { border: 2px solid #2980b9; background: #E1F5FE; }
+        .s-sec { border: 2px solid #c0392b; background: #fadbd8; }
+        .s-db { border: 2px solid #8e44ad; background: #f3e5f5; font-style: italic; } /* Constraints Note */
+        
+        .mermaid { display: flex; justify-content: center; min-width: 1400px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>ERD PHYSICAL MODEL V5 (FIXED)</h1>
+    <p style="text-align: center; color: #666; font-size: 0.9em;">Fitur: Constraints (Unique/Check), Indexing Optimization, & Data Integrity Rules</p>
+
+    <div class="legend-grid">
+        <div class="legend-item"><div class="symbol s-core"></div>Tabel Utama</div>
+        <div class="legend-item"><div class="symbol s-sec"></div>Security</div>
+        <div class="legend-item"><div class="symbol s-db"></div>Constraint/Logic DB</div>
+    </div>
+
+    <div class="mermaid">
+        flowchart TD
+    %% --- STYLE DEFINITIONS ---
+    classDef core fill:#E1F5FE,stroke:#2980b9,stroke-width:2px;
+    classDef sec fill:#fadbd8,stroke:#c0392b,stroke-width:2px;
+    classDef note fill:#fff9c4,stroke:#f1c40f,stroke-width:1px,stroke-dasharray: 5 5;
+    
+    classDef relation fill:#FFF9C4,stroke:#FBC02D,stroke-width:1px,shape:rhombus;
+    classDef weakRelation fill:#FFF9C4,stroke:#FBC02D,stroke-width:4px,shape:rhombus;
+    classDef keyAttr fill:#FFF,stroke:#555,stroke-width:1px,shape:stadium,text-decoration:underline;
+    classDef fkAttr fill:#f9f9f9,stroke:#999,stroke-width:1px,stroke-dasharray: 5 5,shape:stadium;
+    classDef techAttr fill:#e8f8f5,stroke:#1abc9c,stroke-width:1px,shape:stadium;
+
+    %% ==========================================
+    %% 1. USER & SECURITY
+    %% ==========================================
+    E_USER[PENGGUNA]:::core
+    A_UID(["<u>id_user</u>"]):::keyAttr
+    A_UID_R(["id_role_fk"]):::fkAttr
+    A_UNAME(["nama_lengkap"]):::keyAttr
+    A_UEMAIL(["email"]):::keyAttr
+    %% [FIX #3] FR-AUTH-004
+    A_UHP(["no_telepon"]):::techAttr
+    A_UPASS(["password_hash"]):::keyAttr
+    A_USTAT(["status_akun"]):::keyAttr
+    %% CHECK(status IN 'active','suspended')
+
+    E_VERIF[VERIFIKASI_EMAIL]:::sec
+    A_VID(["<u>id_verifikasi</u>"]):::keyAttr
+    A_VID_U(["id_user_fk"]):::fkAttr
+    A_VTOKEN(["token_string"]):::keyAttr
+
+    E_SESS[USER_SESSION]:::sec
+    A_SSID(["<u>id_session</u>"]):::keyAttr
+    A_SSID_U(["id_user_fk"]):::fkAttr
+    A_SSTOKEN(["session_token"]):::keyAttr
+
+    E_ROLE[ROLE]:::sec
+    A_RID(["<u>id_role</u>"]):::keyAttr
+    A_RNAME(["nama_role"]):::keyAttr
+
+    E_USER --- A_UID & A_UID_R & A_UNAME & A_UEMAIL & A_UHP & A_UPASS & A_USTAT
+    E_VERIF --- A_VID & A_VID_U & A_VTOKEN
+    E_SESS --- A_SSID & A_SSID_U & A_SSTOKEN
+    E_ROLE --- A_RID & A_RNAME
+
+    %% ==========================================
+    %% 2. WAHANA & MASTER DATA
+    %% ==========================================
+    E_WAHANA[WAHANA]:::core
+    A_WID(["<u>id_wahana</u>"]):::keyAttr
+    A_WNAME(["nama"]):::keyAttr
+    A_WLOGIC(["tipe_logika"]):::keyAttr
+    %% CHECK(tipe IN 'Seat','Quota','Time')
+    A_WDUR(["durasi_main"]):::keyAttr
+
+    E_KURSI[KURSI]:::core
+    A_KID(["<u>id_kursi</u>"]):::keyAttr
+    A_KID_W(["id_wahana_fk"]):::fkAttr
+    A_KCODE(["kode_kursi"]):::keyAttr
+    %% UNIQUE(id_wahana, kode_kursi)
+
+    E_HARGA[[ATURAN_HARGA]]:::core
+    A_HID(["<u>id_harga</u>"]):::keyAttr
+    A_HID_W(["id_wahana_fk"]):::fkAttr
+    A_HTYPE(["tipe_hari"]):::keyAttr
+    A_HNOM(["nominal"]):::keyAttr
+
+    E_SESI[SESI_JADWAL]:::core
+    A_SID(["<u>id_sesi</u>"]):::keyAttr
+    A_SID_W(["id_wahana_fk"]):::fkAttr
+    A_SDATE(["tanggal"]):::keyAttr
+    A_STIME(["jam_mulai"]):::keyAttr
+    A_SQUOTA(["kuota_max"]):::keyAttr
+    %% INDEX(id_wahana, tanggal)
+
+    E_WAHANA --- A_WID & A_WNAME & A_WLOGIC & A_WDUR
+    E_KURSI --- A_KID & A_KID_W & A_KCODE
+    E_HARGA --- A_HID & A_HID_W & A_HTYPE & A_HNOM
+    E_SESI --- A_SID & A_SID_W & A_SDATE & A_STIME & A_SQUOTA
+
+    %% ==========================================
+    %% 3. TRANSAKSI (GUEST SUPPORT)
+    %% ==========================================
+    E_TRX[TRANSAKSI]:::core
+    A_TID(["<u>id_transaksi</u>"]):::keyAttr
+    A_TID_U(["id_user_fk"]):::fkAttr
+    A_TGUEST(["nama_tamu"]):::keyAttr
+    A_TTGL(["tgl_trx"]):::keyAttr
+    A_TEXPIRE(["expired_at"]):::keyAttr
+    A_TSTAT(["status_trx"]):::keyAttr
+    %% CHECK(status IN 'pending','paid','cancel')
+
+    E_PAY[PEMBAYARAN]:::core
+    A_PID(["<u>id_bayar</u>"]):::keyAttr
+    A_PID_T(["id_transaksi_fk"]):::fkAttr
+    A_PMETHOD(["metode"]):::keyAttr
+    A_PSTAT(["status_bayar"]):::keyAttr
+
+    E_TRX --- A_TID & A_TID_U & A_TGUEST & A_TTGL & A_TEXPIRE & A_TSTAT
+    E_PAY --- A_PID & A_PID_T & A_PMETHOD & A_PSTAT
+
+    %% ==========================================
+    %% 4. TIKET (HEAVY CONSTRAINTS)
+    %% ==========================================
+    E_TIKET[TIKET]:::core
+    A_TKID_KEY(["<u>id_tiket</u>"]):::keyAttr
+    A_TK_T(["id_transaksi_fk"]):::fkAttr
+    A_TK_S(["id_sesi_fk"]):::fkAttr
+    A_TK_K(["id_kursi_fk"]):::fkAttr
+    A_TKQR(["kode_qr"]):::keyAttr
+    %% INDEX(kode_qr)
+    
+    %% [FIX #2] Entry Time Tracking
+    A_TKENTRY(["entry_time"]):::techAttr
+    
+    A_TKVAL(["status_validasi"]):::keyAttr
+    
+    E_TIKET --- A_TKID_KEY & A_TK_T & A_TK_S & A_TK_K & A_TKQR & A_TKENTRY & A_TKVAL
+
+    %% ==========================================
+    %% RELASI & LOGIC NOTES
+    %% ==========================================
+
+    %% DB Constraints Notes
+    N_TIKET["NOTE: UNIQUE KEY<br/>(id_kursi_fk, id_sesi_fk)<br/>Prevent Double Booking"]:::note
+    N_IDX["NOTE: INDEXING<br/>on QR & Sesi Tanggal<br/>Fast Search"]:::note
+    
+    E_TIKET -.- N_TIKET
+    E_SESI -.- N_IDX
+
+    %% Security Relations
+    E_ROLE -- "1" --- R_R1{MEMILIKI}:::relation
+    R_R1 -- "N" --- E_USER
+    E_USER -- "1" --- R_R2{VERIFIKASI}:::relation
+    R_R2 -- "1" --- E_VERIF
+    E_USER -- "1" --- R_R3{LOGIN}:::relation
+    R_R3 -- "N" --- E_SESS
+
+    %% Master Data Relations
+    E_WAHANA -- "1" --- R_W1{LAYOUT}:::relation
+    R_W1 -- "N" --- E_KURSI
+    E_WAHANA -- "1" --- R_W2{JADWAL}:::relation
+    R_W2 -- "N" --- E_SESI
+    E_WAHANA -- "1" --- R_W3{TARIF}:::weakRelation
+    R_W3 -- "N" --- E_HARGA
+
+    %% Transaksi Flow
+    E_USER -. "1" .- R_T1{CREATE}:::relation
+    R_T1 -. "N" .- E_TRX
+    E_TRX -- "1" --- R_T2{BAYAR}:::relation
+    R_T2 -- "1" --- E_PAY
+    E_TRX -- "1" --- R_T3{ITEM}:::relation
+    R_T3 -- "N" --- E_TIKET
+
+    %% Operational Logic
+    E_SESI -- "1" --- R_O1{BOOKING}:::relation
+    R_O1 -- "N" --- E_TIKET
+    E_KURSI -. "1" .- R_O2{ASSIGNED}:::relation
+    R_O2 -. "N" .- E_TIKET
+
+    </div>
+</div>
+
+</body>
+</html>

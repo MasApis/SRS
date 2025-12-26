@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MASTER FLOWCHARTS V7 - PERFECT LOGIC & DB</title>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ 
+            startOnLoad: true, 
+            theme: 'base',
+            flowchart: {
+                curve: 'linear', 
+                padding: 25,
+                nodeSpacing: 45
+            }
+        });
+    </script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f6f9; padding: 20px; color: #333; }
+        .container { max-width: 1150px; margin: 0 auto 40px auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1.main-title { text-align: center; color: #2c3e50; border-bottom: 5px solid #27ae60; padding-bottom: 20px; margin-bottom: 40px; text-transform: uppercase; letter-spacing: 1px; }
+        h2 { color: #2980b9; margin-top: 0; border-left: 5px solid #e74c3c; padding-left: 15px; }
+        .desc { font-size: 0.95em; color: #555; margin-bottom: 25px; background: #ecf0f1; padding: 15px; border-radius: 5px; border-left: 5px solid #95a5a6; line-height: 1.5; }
+        .mermaid { display: flex; justify-content: center; }
+        
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 0.8em; font-weight: bold; color: white; margin-left: 10px; }
+        .b-fix { background: #e74c3c; } /* Critical Fix Tag */
+        .b-db { background: #8e44ad; } /* Database Tag */
+    </style>
+</head>
+<body>
+
+<h1 class="main-title">ALUR SISTEM V7 (LOGIC FIXED + DB INTEGRATED)</h1>
+
+<div class="container">
+    <h2>1. LOGIN & REGISTRASI <span class="badge b-db">DB: PENGGUNA</span></h2>
+    <p class="desc">Alur pendaftaran dengan verifikasi email wajib dan login dengan pengecekan status blokir.</p>
+    <div class="mermaid">
+        flowchart TD
+            Start(["Mulai"]) --> Page{"Halaman Awal"}
+            
+            %% === REGISTRASI ===
+            Page -- "Daftar" --> FormReg["Input Data Registrasi"]
+            FormReg --> CekEmail[("🔍 Cek Email di DB")]
+            CekEmail --> CekStatus{"Email Tersedia?"}
+            
+            CekStatus -- "Tidak" --> AlertReg["Alert: Email Terpakai"] --> FormReg
+            CekStatus -- "Ya" --> ValPass{"Pass Kuat?"}
+            
+            ValPass -- "Lemah" --> AlertWeak["Alert: Min 8 Karakter"] --> FormReg
+            ValPass -- "Kuat" --> Hash["Hash Password"] 
+            
+            Hash --> SimpanUser[("💾 INSERT User Baru\n(Status: Pending)")]
+            SimpanUser --> SendVerif["Kirim Email Verifikasi"]
+            
+            SendVerif --> WaitVerif{"Klik Link?"}
+            WaitVerif -- "Ya" --> UpdateAktif[("💾 UPDATE Status: Aktif")] --> Page
+            
+            %% === LOGIN ===
+            Page -- "Login" --> FormLog["Input Email & Pass"]
+            FormLog --> AmbilUser[("🔍 SELECT User by Email")]
+            
+            AmbilUser --> Match{"Pass Cocok?"}
+            Match -- "Tidak" --> AlertLog["Pass Salah"] --> FormLog
+            
+            Match -- "Ya" --> CekVerif{"Email Verified?"}
+            CekVerif -- "Belum" --> AlertV["Harap Verifikasi"] --> EndAuth(["Gagal"])
+            
+            CekVerif -- "Sudah" --> CekStat{"Status Akun?"}
+            CekStat -- "Blokir" --> AlertBan["Akun Diblokir"] --> EndAuth
+            
+            CekStat -- "Aktif" --> SimpanSesi[("💾 INSERT Session Login")] 
+            SimpanSesi --> Home["Dashboard"] --> EndAuth(["Berhasil"])
+    </div>
+</div>
+
+<div class="container">
+    <h2>2. PEMESANAN TIKET <span class="badge b-fix">FIX: 4 TIPE WAHANA</span></h2>
+    <p class="desc">Mengembalikan logika percabangan 4 tipe wahana (Seat/Quota/Duration/OnePass) yang sempat hilang, digabung dengan visual database.</p>
+    <div class="mermaid">
+        flowchart TD
+            Start(["Mulai"]) --> CekLogin{"Login?"} -- "Sudah" --> PilihWahana["Pilih Wahana"]
+            
+            PilihWahana --> AmbilWahana[("🔍 Ambil Status Wahana")]
+            AmbilWahana --> CekOps{"Status Ops?"} -- "Maintenance" --> AlertM["Alert: Sedang Perbaikan"] --> End1(["Selesai"])
+            
+            CekOps -- "Active" --> CekHari{"Cek Hari"} --> SetHarga["Set Harga"]
+            SetHarga --> CekTipe{"Tipe Logika?"}
+
+            %% TIPE SEAT (VR)
+            CekTipe -- "SEAT" --> PilSesi1["Pilih Tanggal & Sesi"] 
+            PilSesi1 --> CekSeatDB[("🔍 Cek Kursi di DB")]
+            CekSeatDB --> CekK1{"Kursi Kosong?"} -- "Ya" --> Lock["Lock Kursi (10m)"] --> Cart
+            CekK1 -- "Terisi" --> AlertFull["Kursi Terisi"] --> PilSesi1
+
+            %% TIPE QUOTA (Laser Tag)
+            CekTipe -- "QUOTA" --> PilSesi2["Pilih Tanggal & Sesi"]
+            PilSesi2 --> CekQuotaDB[("🔍 Hitung Sisa Kuota")]
+            CekQuotaDB --> CekK2{"Sisa > 0?"} -- "Ya" --> InputQty["Input Qty"] --> Cart
+            CekK2 -- "Penuh" --> AlertFull2["Sesi Penuh"] --> PilSesi2
+
+            %% TIPE DURATION / ONEPASS
+            CekTipe -- "DURATION / ONEPASS" --> PilTgl["Pilih Tanggal Saja"] 
+            PilTgl --> InputQty2["Input Qty"] --> Cart
+
+            %% CHECKOUT
+            Cart --> AddMore{"Pesan Lagi?"} -- "Ya" --> PilihWahana
+            AddMore -- "Tidak" --> Checkout["Checkout"]
+            Checkout --> Payment["Gateway Pembayaran"]
+            
+            Payment --> ValidPay{"Sukses?"} 
+            ValidPay -- "Gagal" --> Unlock[("💾 Release Lock Kursi")] --> End1
+            ValidPay -- "Sukses" --> SimpanTrx[("💾 INSERT Transaksi")]
+            SimpanTrx --> SimpanTiket[("💾 INSERT Tiket & QR")] --> End1
+    </div>
+</div>
+
+<div class="container">
+    <h2>3. VALIDASI & SCAN <span class="badge b-fix">FIX: DURATION LOGIC</span></h2>
+    <p class="desc">
+        <b>PERBAIKAN KRITIS:</b> Logika wahana <i>Duration</i> dipisah kembali. Scan 1 = Set Entry Time, Scan 2 = Cek Sisa Waktu. Tidak langsung 'Used'.
+    </p>
+    <div class="mermaid">
+        flowchart TD
+            StartOp(["Mulai Scan"]) --> InputQR["Scan QR"]
+            InputQR --> CekQR[("🔍 Cek Tiket di DB")]
+            
+            CekQR --> CekValid{"Data Ada?"} -- "Tidak" --> Err1["TIKET INVALID"] --> EndReject(["🔴 DITOLAK"])
+            
+            CekValid -- "Ya" --> CekBayar{"Status Bayar?"} -- "Belum" --> ErrPay["BELUM LUNAS"] --> EndReject
+            
+            CekBayar -- "Lunas" --> CekStat{"Status Tiket?"} -- "Used" --> ErrUsed["SUDAH DIPAKAI"] --> EndReject
+            
+            CekStat -- "Valid" --> GetType{"Cek Tipe Wahana"}
+            
+            %% LOGIC SEAT/QUOTA/ONEPASS
+            GetType -- "SEAT/QUOTA" --> CekJam["Cek Jam Sesi"] --> Result{"Sesuai?"}
+            GetType -- "ONEPASS" --> CekTgl["Cek Tanggal"] --> Result
+            
+            Result -- "Tidak" --> ErrSyarat["SALAH JADWAL"] --> EndReject
+            Result -- "Ya" --> UpdateDB[("💾 UPDATE Status='USED'")] --> LogSukses
+            
+            %% LOGIC DURATION (CRITICAL FIX)
+            GetType -- "DURATION" --> CekTglDur["Cek Tanggal"] 
+            CekTglDur --> CekEntry{"Entry Time Kosong?"}
+            
+            CekEntry -- "Ya (Scan 1)" --> SetEntry[("💾 UPDATE entry_time=NOW")] --> StartTimer["Mulai Timer"] --> LogSukses
+            
+            CekEntry -- "Tidak (Scan 2)" --> HitungSisa["Hitung Sisa Waktu"] 
+            HitungSisa --> CekHabis{"Waktu Habis?"}
+            CekHabis -- "Ya" --> AlertOut["WAKTU HABIS"] --> UpdateDB2[("💾 UPDATE Status='USED'")] --> EndReject
+            CekHabis -- "Masih" --> ShowInfo["Info Sisa Waktu"] --> EndInfo(["🔵 INFO"])
+
+            %% LOG & EXIT
+            LogSukses[("💾 Simpan Log Validasi")] --> Grant["AKSES DITERIMA"] --> EndSuccess(["🟢 MASUK"])
+    </div>
+</div>
+
+<div class="container">
+    <h2>4. TRANSAKSI KASIR <span class="badge b-fix">FIX: MAINTENANCE & BRANCHING</span></h2>
+    <p class="desc">
+        <b>PERBAIKAN KRITIS:</b> Menambahkan validasi Maintenance (agar kasir tidak jual tiket wahana rusak) dan memecah input berdasarkan tipe wahana.
+    </p>
+    <div class="mermaid">
+        flowchart TD
+            StartK(["Mulai"]) --> LoginK["Login Kasir"] --> InputW["Pilih Wahana"]
+            
+            %% FIX: VALIDASI MAINTENANCE
+            InputW --> CekStatusW[("🔍 Cek Status Wahana")]
+            CekStatusW --> IsMaint{"Maintenance?"} -- "Ya" --> AlertM["Wahana Rusak"] --> InputW
+            
+            %% FIX: BRANCHING INPUT
+            IsMaint -- "Tidak" --> CekTipeK{"Tipe Wahana?"}
+            
+            CekTipeK -- "SEAT" --> PilSesi1["Pilih Sesi"] --> PilKursi["Pilih Kursi"] --> CekStok1
+            CekTipeK -- "QUOTA" --> PilSesi2["Pilih Sesi"] --> CekStok1
+            CekTipeK -- "DUR/ONEPASS" --> PilTgl["Pilih Tanggal"] --> CekStok1
+            
+            %% CEK STOK
+            CekStok1[("🔍 Cek Stok/Kursi di DB")] --> IsAvail{"Tersedia?"}
+            IsAvail -- "Habis/Terisi" --> AlertHabis["Tiket Habis"] --> InputW
+            
+            %% MEMBER FLOW
+            IsAvail -- "Ada" --> Tanya{"Punya Akun?"}
+            Tanya -- "Ya" --> CekMember[("🔍 Cari Member di DB")] --> SetID["Set ID User"]
+            
+            %% GUEST FLOW
+            Tanya -- "Tidak" --> InputGuest["Input Nama Tamu"] 
+            InputGuest --> ValNama{"Diisi?"} -- "Kosong" --> AlertN["Wajib Isi!"] --> InputGuest
+            ValNama -- "Terisi" --> SetNull["Set ID=NULL"]
+            
+            SetID --> Pay["Terima Bayar"]
+            SetNull --> Pay
+            
+            Pay --> SimpanTrxK[("💾 INSERT Transaksi (Lunas)")]
+            SimpanTrxK --> SimpanTiketK[("💾 INSERT Tiket")]
+            SimpanTiketK --> Print["Cetak Struk"] --> EndK(["Selesai"])
+    </div>
+</div>
+
+<div class="container">
+    <h2>5. ADMIN WAHANA <span class="badge b-db">DB: CONFIG</span></h2>
+    <p class="desc">Admin mengatur konfigurasi wahana dan menyimpannya ke database.</p>
+    <div class="mermaid">
+        flowchart TD
+            StartA(["Mulai"]) --> InputBasic["Input Data Wahana"]
+            InputBasic --> PilihLogic{"Tipe Logika"}
+            
+            PilihLogic -- "SEAT" --> SetLayout["Set Layout"]
+            PilihLogic -- "QUOTA" --> SetCap["Set Kapasitas"]
+            PilihLogic -- "TIME/ONEPASS" --> SetDur["Set Rule"]
+            
+            SetLayout --> SetJadwal["Input Jadwal"]
+            SetCap --> SetJadwal
+            SetDur --> SetJadwal
+            
+            SetJadwal --> SetHarga["Input Harga"]
+            SetHarga --> Confirm{"Simpan Konfigurasi?"}
+            
+            Confirm -- "Ya" --> SimpanWahana[("💾 INSERT Wahana")]
+            SimpanWahana --> SimpanSesi[("💾 INSERT Jadwal")]
+            SimpanSesi --> SimpanHarga[("💾 INSERT Harga")]
+            SimpanHarga --> EndA(["Selesai"])
+    </div>
+</div>
+
+<div class="container">
+    <h2>6. RESET PASSWORD <span class="badge b-db">DB: SECURITY</span></h2>
+    <p class="desc">Proses keamanan token reset password.</p>
+    <div class="mermaid">
+        flowchart TD
+            StartS(["Lupa Password"]) --> InputEmail["Input Email"]
+            InputEmail --> CekUserDB[("🔍 Cek Email di DB")]
+            
+            CekUserDB --> CekE{"Ada?"} -- "Tidak" --> Alert404["Email Salah"] --> EndS(["Selesai"])
+            
+            CekE -- "Ya" --> GenTok["Generate Token"]
+            GenTok --> SimpanToken[("💾 INSERT Token Reset")]
+            SimpanToken --> Send["Kirim Email"]
+            
+            Send --> UserClick["User Klik Link"]
+            UserClick --> CekTokenDB[("🔍 Validasi Token di DB")]
+            
+            CekTokenDB --> CekTok{"Valid?"} -- "Tidak" --> AlertExp["Link Invalid"] --> EndS
+            
+            CekTok -- "Ya" --> FormPass["Input Pass Baru"]
+            FormPass --> UpdatePass[("💾 UPDATE Password")]
+            UpdatePass --> HapusToken[("💾 DELETE Token")] --> EndS
+    </div>
+</div>
+
+<div class="container">
+    <h2>7. PELAPORAN ADMIN <span class="badge b-db">DB: ANALYTICS</span></h2>
+    <p class="desc">Pengambilan data analitik untuk dashboard.</p>
+    <div class="mermaid">
+        flowchart TD
+            StartR(["Mulai"]) --> Dash["Menu Laporan"]
+            Dash --> PilihJenis{"Jenis Laporan?"}
+            
+            %% LAPORAN KEUANGAN
+            PilihJenis -- "Keuangan" --> Filter1["Filter Tanggal"]
+            Filter1 --> QueryRev[("🔍 SELECT SUM(Total)")]
+            QueryRev --> ShowGraph1["Grafik Revenue"]
+            
+            %% LAPORAN OPERASIONAL
+            PilihJenis -- "Operasional" --> Filter2["Filter Wahana"]
+            Filter2 --> QueryTraffic[("🔍 SELECT COUNT(Log)")]
+            QueryTraffic --> ShowGraph2["Grafik Traffic"]
+            
+            ShowGraph1 --> Export["Export PDF/Excel"]
+            ShowGraph2 --> Export --> EndR(["Selesai"])
+    </div>
+</div>
+
+</body>
+</html>
